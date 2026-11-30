@@ -415,8 +415,7 @@
           { t: 'Team', cls: 'ev-nom', th: true, k: (s) => [s.name, ...(s.lines_out || []).map((l) => h('span', { class: 'ev-ff', text: ` (${LINEA_TC[l] || l} out)` })), miEquipo.has(Number(s.tc_team_id)) ? tuMarca() : null] },
           { t: 'Pts', k: (s) => String(s.pts) },
           { t: 'Diff', k: (s) => conSigno(Number(s.diff)) },
-          { t: 'W', k: (s) => String(s.won) },
-          { t: 'L', k: (s) => String(s.lost) },
+          { t: 'W/L', k: (s) => `${s.won}–${s.lost}` },
         ], tabla_, (s) => miEquipo.has(Number(s.tc_team_id)), `${cat.name} team standings`));
         nodos.push(h('p', { class: 'ev-tc-nota', text: 'Pts = all points won by the team. Tie-break: point difference, matches won, then points between the tied teams.' + (tabla_.some((s) => (s.lines_out || []).length) ? ' A line that is out keeps what it played; its remaining matches count as forfeits.' : '') }));
       }
