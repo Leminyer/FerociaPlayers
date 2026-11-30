@@ -412,20 +412,21 @@
       if (tabla_.length) {
         nodos.push(tabla([
           { t: '#', cls: 'ev-pos', k: (s) => String(s.rank) },
-          { t: 'Team', cls: 'ev-nom', th: true, k: (s) => [s.name, s.withdrawn ? h('span', { class: 'ev-ff', text: ' (Withdrawn)' }) : null, miEquipo.has(Number(s.tc_team_id)) ? tuMarca() : null] },
+          { t: 'Team', cls: 'ev-nom', th: true, k: (s) => [s.name, ...(s.lines_out || []).map((l) => h('span', { class: 'ev-ff', text: ` (${LINEA_TC[l] || l} out)` })), miEquipo.has(Number(s.tc_team_id)) ? tuMarca() : null] },
           { t: 'Pts', k: (s) => String(s.pts) },
           { t: 'Diff', k: (s) => conSigno(Number(s.diff)) },
-          { t: 'W–L', k: (s) => `${s.won}–${s.lost}` },
-          { t: 'Ties', extra: true, k: (s) => `${s.ties_won}–${s.ties_lost}${s.ties_drawn ? `–${s.ties_drawn}` : ''}` },
+          { t: 'W', k: (s) => String(s.won) },
+          { t: 'L', k: (s) => String(s.lost) },
         ], tabla_, (s) => miEquipo.has(Number(s.tc_team_id)), `${cat.name} team standings`));
-        nodos.push(h('p', { class: 'ev-tc-nota', text: 'Pts = all points won by the team. Tie-break: point difference, matches won, then points between the tied teams. Ties (team matches won) is for information only.' }));
+        nodos.push(h('p', { class: 'ev-tc-nota', text: 'Pts = all points won by the team. Tie-break: point difference, matches won, then points between the tied teams.' + (tabla_.some((s) => (s.lines_out || []).length) ? ' A line that is out keeps what it played; its remaining matches count as forfeits.' : '') }));
       }
       /* La alineación de mi equipo: mis dos líneas y con quién. */
       deEsta.filter((e) => miEquipo.has(Number(e.id))).forEach((e) => {
         const ls = equipos.filter((t) => Number(t.tc_team_id) === Number(e.id)).sort((a, b) => ORDEN_TC[a.tc_line] - ORDEN_TC[b.tc_line]);
         nodos.push(h('section', { class: 'ev-ses' }, h('h3', { class: 'ev-ses-h', text: `Your team · ${e.name}` }),
           h('ul', { class: 'ev-tc-lineas' }, ls.map((t) => h('li', { class: mios.has(Number(t.id)) ? 'is-yo' : null },
-            h('b', { text: LINEA_TC[t.tc_line] || '' }), h('span', { text: integrantes(t).map(nm.largo).filter(Boolean).join(' & ') }))))));
+            h('b', { text: LINEA_TC[t.tc_line] || '' }),
+            h('span', { text: integrantes(t).map(nm.largo).filter(Boolean).join(' & ') + (t.tc_out ? ' · out' : '') }))))));
       });
       return;
     }
@@ -462,7 +463,7 @@
               h('small', { class: 'ev-tc-l', text: LINEA_TC[lx.tc_line] || '' }),
               h('span', { class: gx ? 'ev-gana' : null, text: gente(lx) }), ' vs ',
               h('span', { class: gy ? 'ev-gana' : null, text: gente(ly) }),
-              m.forfeit_team_id ? h('small', { class: 'ev-games', text: 'Forfeit' }) : (detalleGames(m) ? h('small', { class: 'ev-games', text: detalleGames(m) }) : null),
+              m.forfeit_team_id ? h('small', { class: 'ev-games', text: m.tc_withdrawal ? 'Forfeit · line out' : 'Forfeit' }) : (detalleGames(m) ? h('small', { class: 'ev-games', text: detalleGames(m) }) : null),
               !listo && m.court ? h('small', { class: 'ev-games', text: `Court ${m.court}` }) : null),
             h('b', { class: 'ev-juego-s', text: listo ? `${sx ?? '—'}–${sy ?? '—'}` : '—' }));
         });
