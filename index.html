@@ -1265,6 +1265,21 @@
         <ul class="gm-blocked" id="st-blocked-list"></ul>
       </div>
     </section>
+    <section class="pj-row-card" id="st-coaches" hidden>
+      <span class="pj-row-ico pj-row-ico-gray"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="m16 11 2 2 4-4"/></svg></span>
+      <div class="pj-row-txt">
+        <h2 class="pj-row-label">Coaches</h2>
+        <span class="pj-row-help">A coach can see your contact details only if you accept. Coaches also see the players in their own ladders and tournaments.</span>
+        <div id="st-coach-req-wrap" hidden>
+          <h3 class="pj-row-label">Requests</h3>
+          <ul class="gm-blocked" id="st-coach-req"></ul>
+        </div>
+        <div id="st-coach-acc-wrap" hidden>
+          <h3 class="pj-row-label">Coaches with access</h3>
+          <ul class="gm-blocked" id="st-coach-acc"></ul>
+        </div>
+      </div>
+    </section>
 
     <div>
       <button type="button" class="pj-btn pj-btn-quiet" id="st-out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Sign out</button>
@@ -1392,7 +1407,7 @@
 <!-- Matchmaking M-2a: los juegos, la campanita y Player Safety. -->
 <!-- SQL 108: buscar jugadores por nombre (antes de pj-games.js y pj-results.js). -->
 <script src="pj-buscar.js?v=20261017a"></script>
-<script src="pj-games.js?v=20261124a"></script>
+<script src="pj-games.js?v=20261216a"></script>
 <!-- Matchmaking M-2b: el chat del juego (después de pj-games.js). -->
 <script src="pj-chat.js?v=20261019a"></script>
 <!-- Matchmaking M-3a: el resultado de cada juego (después de pj-games.js). -->
@@ -1407,6 +1422,7 @@
 <!-- §103: el cartel del aviso que se tocó (después de pj-games.js y pj-push.js). -->
 <script src="pj-aviso.js?v=20261124a"></script>
 <script src="pj-account.js?v=20261018a"></script>
+<script src="pj-coaches.js?v=20261216a"></script>
 <script src="pj-help.js?v=20261014e"></script>
 </body>
 </html>

@@ -1210,6 +1210,8 @@
       case 'tourney_up_next': return ["You're up next", d.round ? ` (${d.round})` : '', ' in ', b(d.category || 'your category'), d.vs ? ` vs ${d.vs}` : '', ' — get ready.'];
       case 'tourney_court': return ['Go to ', b(`Court ${Number(d.court) || '?'}`), ' now', d.round ? ` · ${d.round}` : '', d.vs ? ` — vs ${d.vs}` : ''];
       case 'tourney_court_changed': return ['Your match moved to ', b(`Court ${Number(d.court) || '?'}`), d.vs ? ` (vs ${d.vs})` : '', '.'];
+      /* SQL 157: un coach pide permiso para ver sus datos (se decide en Account). */
+      case 'coach_request': return [b(d.coach || 'A coach'), ' wants to add you to their players. Accept or decline in Account.'];
       default: return ['You have an update about a game.'];
     }
   }
@@ -1228,7 +1230,7 @@
       /* §118: los avisos de clases llevan a "My lessons". */
       /* §122: los del torneo, a la tarjeta del torneo en Home. */
       const destino = String(it.kind).startsWith('lesson_') ? '#/lessons' : String(it.kind).startsWith('tourney_') ? '#/home'
-        : it.game_id ? `#/game/${it.game_id}` : null;
+        : it.kind === 'coach_request' ? '#/settings' : it.game_id ? `#/game/${it.game_id}` : null;
       const fila = h(destino ? 'a' : 'div', { class: `gm-n${it.read ? '' : ' is-new'}`, href: destino },
         it.read ? h('span', { class: 'gm-n-sp', 'aria-hidden': 'true' }) : h('span', { class: 'gm-n-dot', 'aria-label': 'New' }),
         h('span', null, h('span', { class: 'gm-n-t' }, ...textoAviso(it)), h('span', { class: 'gm-n-s', text: haceCuanto(it.created_at) })));
