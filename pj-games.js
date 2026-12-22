@@ -120,6 +120,7 @@
     too_many_logged: 'You can log up to 3 games a day. Please try again tomorrow.',
     invalid_players: 'Check who played: Singles 2 to 4 players, Doubles and Mixed 4 to 6, Drill 2 to 6 (counting you).',
     invalid_guest: 'Guest names can be up to 40 characters, without phone numbers, emails or links.',
+    guests_not_allowed: 'Only FEROCIA players can be added to a game. Ask them for their player code.',   // SQL 170
     too_many_players: 'That is more players than this game allows (Singles 4, the others 6).',
     cannot_add_now: "Players can't be added while correcting a result.",
     already_in_game: "That player is already in this result.",

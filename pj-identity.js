@@ -268,7 +268,8 @@
     caja.hidden = !n;
     if (!n) return;
     caja.replaceChildren(h('b', { text: 'Play games' }),
-      h('span', { text: `${n} played${p.self ? ` (incl. ${p.self} self-reported)` : ''}` }), h('span', { text: `${p.wins || 0}–${p.losses || 0}` }),
+      // SQL 170: los Self-reported ya no cuentan (sin "incl. N self-reported").
+      h('span', { text: `${n} played` }), h('span', { text: `${p.wins || 0}–${p.losses || 0}` }),
       h('span', { text: `${Math.round(((p.wins || 0) / n) * 100)}% wins` }));
   }
 

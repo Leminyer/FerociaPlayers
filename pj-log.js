@@ -8,12 +8,12 @@
        día; el viejo deja de servir).
      · log-game (#/log-game): registrar un juego que se jugó fuera de la
        app, hasta 3 días (72 horas) después y como mucho 3 al día.
-         1. Cuándo, el tipo, dónde (opcional) y quién jugó: de FEROCIA con
-            su código, o invitados escritos a mano.
+         1. Cuándo, el tipo, dónde (opcional) y quién jugó: jugadores de
+            FEROCIA, por su nombre o su código (SQL 170: ya no hay invitados).
          2. Los marcadores: el mismo formulario de "Report the result"
             (pj-results.js).
-       Con al menos otro jugador de FEROCIA, el flujo de siempre (Accept /
-       Decline, 48 horas); sólo con invitados queda "Self-reported".
+       El flujo de siempre (Accept / Decline, 48 horas). Si nadie más de
+       FEROCIA lo confirma, queda "Self-reported" y no cuenta (SQL 170).
    La base comprueba todo otra vez. Todo se pinta como TEXTO (h()).
    ============================================================ */
 
@@ -143,8 +143,8 @@
         return h('li', null,
           h('span', { class: `pl-av pl-av-sm${p.role === 'host' ? ' pl-av-lime' : ''}`, 'aria-hidden': 'true', text: UI().iniciales(p.name) }),
           h('span', { class: 'lg-people-n' }, h('b', { text: p.role === 'host' ? `You (${p.name})` : p.name }),
-            p.role === 'added' ? h('small', { text: 'FEROCIA player · added with their code' }) : p.role === 'guest' ? h('small', { text: 'Not on FEROCIA' }) : null),
-          p.role === 'guest' ? h('span', { class: 'lg-guest', text: 'Guest' }) : null, quitar);
+            p.role === 'added' ? h('small', { text: 'FEROCIA player' }) : null),
+          quitar);
       }));
       const lleno = estado.gente.length >= max;
       const anadir = h('button', { type: 'button', class: 'lg-add-player', id: 'lg-add-btn', text: '+ Add a player', disabled: lleno, 'data-k': 'lg-add' });
@@ -152,8 +152,8 @@
         const q = await P.ventanaJugador({ yaEstan: estado.gente.filter((p) => p.player_id > 0).map((p) => p.player_id) });
         if (!q) return;
         if (estado.gente.length >= max) return;
-        if (q.role === 'guest') estado.gente.push({ player_id: -(++estado.n), name: q.name, role: 'guest' });
-        else if (!estado.gente.some((p) => p.player_id === q.player_id)) estado.gente.push({ player_id: q.player_id, name: q.name, role: 'added' });
+        // SQL 170: sólo jugadores de FEROCIA (ya no hay invitados).
+        if (q.role === 'added' && !estado.gente.some((p) => p.player_id === q.player_id)) estado.gente.push({ player_id: q.player_id, name: q.name, role: 'added' });
         err.hidden = true;
         pintar();
       });
@@ -202,7 +202,7 @@
           p_kind: estado.tipo, p_day: estado.dia, p_time: estado.hora, p_place: estado.lugar.trim() || null,
           p_added: d.p_added, p_guests: d.p_guests, p_entries: d.p_entries,
         });
-        P.aviso(r && r.status === 'self' ? 'Logged. It counts in your Play games as self-reported.'
+        P.aviso(r && r.status === 'self' ? 'Logged. No other FEROCIA player can confirm it, so it doesn\'t count in your Play games.'
           : 'Logged! The FEROCIA players get it to accept or decline. If no one declines in 48 hours, it\'s verified.');
         $('lg-body').replaceChildren();   // lo enviado no se queda escondido en la pantalla
         location.hash = `#/game/${r.id}`;
@@ -210,7 +210,7 @@
     } });
     const resumen = h('div', { class: 'lg-summary' },
       h('b', { text: `${UI().TIPO[estado.tipo]} · ${(opcionesDia().find((x) => x[0] === estado.dia) || [, ''])[1]} · ${hora12(estado.hora)}` }),
-      h('span', { text: estado.gente.map((p) => (p.role === 'host' ? 'You' : p.role === 'guest' ? `${p.name} (guest)` : p.name)).join(', ') }));
+      h('span', { text: estado.gente.map((p) => (p.role === 'host' ? 'You' : p.name)).join(', ') }));
     cuerpo.replaceChildren(resumen, form);
     const t = form.querySelector('h2');
     if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }

@@ -743,7 +743,7 @@
     pintarFrase();
     if (vacio) return;
     $('hm-num-s').textContent = filtro.fuente === 'official' ? 'Ladders and tournaments'
-      : filtro.fuente === 'play' ? 'Play games (verified and self-reported)' : 'Ladders, tournaments and Play games';
+      : filtro.fuente === 'play' ? 'Play games (verified)' : 'Ladders, tournaments and Play games';
     pintarBarras(per);
     pintarCamino(per);
     pintarForma(per);
@@ -784,7 +784,7 @@
   const ID_YOUTUBE = /^[A-Za-z0-9_-]{11}$/;
   const httpsOk = (u) => { try { return new URL(u).protocol === 'https:'; } catch (_) { return false; } };
 
-  const ETIQUETA = { verified: 'Verified', pending: 'Awaiting confirmation', review: 'In review', self: 'Self-reported' };
+  const ETIQUETA = { verified: 'Verified', pending: 'Awaiting confirmation', review: 'In review', self: 'Self-reported · not counted' };
   const FORMATO_PLAY = { single: '', bo3: ' · Best of 3', bo5: ' · Best of 5' };
   const TIPO_PLAY = { singles: 'Singles', doubles: 'Doubles', mixed: 'Mixed', drill: 'Drill' };
   function filaPlay(m) {

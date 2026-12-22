@@ -85,10 +85,11 @@
   const reloj = (texto) => { const p = h('p', { class: 'rs-clock' }); p.append(UI().icono('reloj', 16), h('span', null, ...[].concat(texto))); return p; };
 
   /* ============================================================
-     AÑADIR A ALGUIEN: por su nombre o su código (FEROCIA; SQL 108) o como invitado
-     soloCodigo: sólo con código, sin la pestaña Guest (cambiar un invitado
-       por un jugador: cuenta solo a las 48 horas, así que nada de nombres).
-     Devuelve { player_id, name, role: 'added' } o { name, role: 'guest' }.
+     AÑADIR A ALGUIEN: por su nombre o su código (FEROCIA; SQL 108).
+     SQL 170: ya no hay invitados (gente que no es de FEROCIA).
+     soloCodigo: sólo con código (cambiar un invitado viejo por un jugador:
+       cuenta solo a las 48 horas, así que nada de nombres).
+     Devuelve { player_id, name, role: 'added' }.
      ============================================================ */
   P.ventanaJugador = function ({ titulo: tituloV, soloCodigo, yaEstan, boton } = {}) {
     return UI().ventana((caja, cerrar, idT) => {
@@ -105,8 +106,9 @@
       const mostrar = (t) => { err.textContent = t; err.hidden = false; };
 
       function pintar() {
-        pestanas.replaceChildren(tab('code', 'FEROCIA player'), tab('guest', 'Guest'));
-        pestanas.hidden = !!soloCodigo;
+        // SQL 170: sin la pestaña "Guest": sólo jugadores de FEROCIA.
+        pestanas.replaceChildren();
+        pestanas.hidden = true;
         if (modo === 'code' && P.buscadorJugadores && !soloCodigo) {
           /* SQL 108: por su nombre o por su código, en el mismo campo. */
           const anadir = h('button', { type: 'button', class: 'pj-btn pj-btn-primary pj-btn-block', text: boton || 'Add player', hidden: true });
@@ -163,21 +165,6 @@
             h('div', { class: 'lg-add' }, campo, buscar), resultado,
             h('p', { class: 'gm-small gm-m0', text: 'They get the result to accept or decline. Their name is only shown to the people in this game.' }),
             anadir);
-          setTimeout(() => campo.focus(), 0);
-        } else {
-          const campo = h('input', { class: 'gm-input', type: 'text', maxlength: String(MAX_INVITADO), autocomplete: 'off', 'aria-label': 'Guest name', placeholder: 'First name and last initial' });
-          const anadir = h('button', { type: 'button', class: 'pj-btn pj-btn-primary pj-btn-block', text: 'Add guest' });
-          const hacer = () => {
-            const n = campo.value.trim().replace(/\s+/g, ' ');
-            if (!n) { mostrar('Write their name.'); campo.focus(); return; }
-            if (n.length > MAX_INVITADO || UI().conContacto(n)) { mostrar(UI().textoError({ message: 'invalid_guest' })); campo.focus(); return; }
-            cerrar({ name: n, role: 'guest' });
-          };
-          anadir.addEventListener('click', hacer);
-          campo.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); hacer(); } });
-          cuerpo.replaceChildren(
-            h('p', { class: 'pj-small gm-m0', text: 'Someone who isn\'t on FEROCIA. The game still counts for you, and you can link them to their player code within 7 days if they join.' }),
-            campo, anadir);
           setTimeout(() => campo.focus(), 0);
         }
       }
@@ -264,7 +251,7 @@
     /* El estado. */
     const estado = {
       pending: ['Waiting for the players', 'is-wait'], declined: ['In review', 'is-wait'], disputed: ['In review', 'is-wait'],
-      verified: ['Verified', 'is-ok'], discarded: ['Discarded', 'is-off'], self: ['Self-reported', 'is-off'],
+      verified: ['Verified', 'is-ok'], discarded: ['Discarded', 'is-off'], self: ['Self-reported · not counted', 'is-off'],
     }[r.status] || ['', ''];
     const head = h('div', { class: 'pj-panel-head' }, h('h2', { class: 'pj-panel-title', text: 'Result' }), h('span', { class: `rs-pill ${estado[1]}`, text: estado[0] }));
     const textos = [];
@@ -285,9 +272,10 @@
     } else if (r.status === 'discarded') {
       textos.push(h('p', { class: 'gm-small gm-m0', text: 'This result was discarded by the FEROCIA team. It doesn\'t count for anyone.' }));
     } else if (r.status === 'self') {
+      // SQL 170: un Self-reported (nadie más de FEROCIA lo confirmó) ya no cuenta.
       textos.push(h('p', { class: 'gm-small gm-m0', text: r.is_reporter
-        ? 'It counts in your Play games as self-reported, because no other FEROCIA player can confirm it. It doesn\'t count for reliability or recognitions.'
-        : `Self-reported by ${host.name || 'the host'}. It counts in Play games as self-reported, not for reliability or recognitions.` }));
+        ? 'No other FEROCIA player confirmed this result, so it doesn\'t count in your Play games. It stays here in your history.'
+        : `Self-reported by ${host.name || 'the host'}. No other FEROCIA player confirmed it, so it doesn't count.` }));
     }
     return panel(null, head, ...textos, ...(r.status === 'discarded' ? [] : [listaPartidos(r, yo, false), notasAsistencia(r, yo), invitados(j, r)]));
   };
@@ -614,7 +602,7 @@
         const d = datos();
         if (log) { await log.enviar(d); return; }
         const res = await UI().rpc('portal_resultado_reportar', { p_game: j.id, ...d });
-        P.aviso(res && res.status === 'self' ? 'Saved. It counts in your Play games as self-reported.'
+        P.aviso(res && res.status === 'self' ? 'Saved. No other FEROCIA player can confirm it, so it doesn\'t count in your Play games.'
           : previo ? 'Corrected. Everyone gets it again to accept or decline.' : 'Sent! Everyone gets it to accept or decline. If no one declines in 48 hours, it\'s verified.');
         UI().recargarJuego();
       } catch (e) {
@@ -634,13 +622,12 @@
     const conGente = !log && gente.length > 1;
     cuerpo = panel('gm-form', titulo(log ? 'Add the scores' : previo ? 'Correct the result' : 'Report the result'),
       h('p', { class: 'rs-intro', text: log
-        ? (gente.some((p) => p.role === 'added') ? 'Add every game you played. FEROCIA players get it by email and in the portal to accept or decline.'
-          : 'Add every game you played. With guests only, it counts in your Play games as self-reported.')
+        ? 'Add every game you played. The FEROCIA players get it by email and in the portal to accept or decline.'
         : previo ? 'Fix what was wrong. Everyone gets it again to accept or decline.'
           : 'Add every game you played. Everyone gets the result by email and in the portal to accept or decline. If no one declines within 48 hours, it\'s verified.' }),
       conGente || (!log && !fijos) ? h('h3', { class: 'rs-h', text: 'Who played' }) : null,
       log ? null : cuerpoGente, log || fijos ? null : masGente,
-      !log && !fijos ? h('p', { class: 'gm-small gm-m0 lg-add-help', text: 'Someone played at the last minute? Add them with their player code, or as a guest.' }) : null,
+      !log && !fijos ? h('p', { class: 'gm-small gm-m0 lg-add-help', text: 'Someone played at the last minute? Add them by their name or player code.' }) : null,
       drill ? h('p', { class: 'gm-small gm-m0', text: 'Drill / practice has no scores — just mark who came.' }) : h('h3', { class: 'rs-h', text: 'Games' }),
       cuerpoPartidos, agregar, drill ? null : info, resumen, err, enviar, volver,
       !previo && !log && j.report && j.report.until ? h('p', { class: 'gm-small gm-center gm-m0', text: `You can report it until ${cuandoLargo(j.report.until)}.` }) : null);
